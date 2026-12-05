@@ -25,7 +25,8 @@ class MainActivity : ComponentActivity() {
             var themeNumber = settingsViewModel.themeNumber.collectAsStateWithLifecycle()
             TI_MessengerTheme(theme = themeNumber.value, darkTheme = darkTheme.value) {
                 MessengerApp(onThemeSwitch = settingsViewModel::setThemeNumber,
-                    onDarkModeSwitch = settingsViewModel::toggleDarkTheme)
+                    onDarkModeSwitch = settingsViewModel::toggleDarkTheme,
+                    isDarkTheme = darkTheme.value)
             }
         }
     }

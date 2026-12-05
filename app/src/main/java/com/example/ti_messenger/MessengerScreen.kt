@@ -39,7 +39,8 @@ fun MessengerApp(
     onThemeSwitch: (Int) -> Unit,
     onDarkModeSwitch: () -> Unit,
     randomUsersViewModel: RandomUsersViewModel = viewModel(),
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    isDarkTheme: Boolean
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentScreen = MessengerScreen.valueOf(
@@ -109,7 +110,7 @@ fun MessengerApp(
                 )
             }
             composable(route = MessengerScreen.Settings.name) {
-                SettingsScreen(onThemeSwitch = onThemeSwitch, onDarkModeSwitch = onDarkModeSwitch)
+                SettingsScreen(onThemeSwitch = onThemeSwitch, onDarkModeSwitch = onDarkModeSwitch, isDarkTheme = isDarkTheme)
             }
         }
     }

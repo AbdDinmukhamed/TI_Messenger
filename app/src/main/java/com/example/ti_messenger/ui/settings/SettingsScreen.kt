@@ -51,7 +51,8 @@ import com.example.ti_messenger.ui.theme.TI_MessengerTheme
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier,
                    onThemeSwitch: (Int) -> Unit,
-                   onDarkModeSwitch: () -> Unit){
+                   onDarkModeSwitch: () -> Unit,
+                   isDarkTheme: Boolean){
     LazyColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -63,7 +64,7 @@ fun SettingsScreen(modifier: Modifier = Modifier,
         item { AccountInformation()
             HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)
         }
-        item { ThemeSelection(onThemeSwitch = onThemeSwitch,onDarkModeSwitch = onDarkModeSwitch)
+        item { ThemeSelection(onThemeSwitch = onThemeSwitch,onDarkModeSwitch = onDarkModeSwitch, isDarkTheme = isDarkTheme)
                  HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)}
 
     }
@@ -176,7 +177,8 @@ fun AccountInformation(modifier: Modifier = Modifier){
 @Composable
 fun ThemeSelection(modifier: Modifier = Modifier,
                    onThemeSwitch: (Int) -> Unit,
-                   onDarkModeSwitch: () -> Unit){
+                   onDarkModeSwitch: () -> Unit,
+                   isDarkTheme: Boolean){
     Column(modifier = Modifier
         .background(color = MaterialTheme.colorScheme.background)
         .fillMaxWidth()
@@ -192,7 +194,7 @@ fun ThemeSelection(modifier: Modifier = Modifier,
             IconButton(onClick = onDarkModeSwitch,
             ){
                 Image(
-                    painter = if (false) painterResource(R.drawable.baseline_dark_mode_24) else painterResource(R.drawable.baseline_wb_sunny_24),
+                    painter = if (isDarkTheme) painterResource(R.drawable.baseline_dark_mode_24) else painterResource(R.drawable.baseline_wb_sunny_24),
                     contentDescription = stringResource(R.string.settings),
                     colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.secondary)
                 )
@@ -204,7 +206,7 @@ fun ThemeSelection(modifier: Modifier = Modifier,
                 IconButton(onClick = { onThemeSwitch(0) }, shape = RoundedCornerShape(0.dp)
                 ){
                     Image(
-                        painter = painterResource(R.drawable.light_theme_aero_plastic),
+                        painter = if (isDarkTheme) painterResource(R.drawable.light_theme_aero_plastic) else painterResource(R.drawable.dark_theme_aero_plastic),
                         contentDescription = stringResource(R.string.settings),
                     )
                 }
@@ -214,7 +216,7 @@ fun ThemeSelection(modifier: Modifier = Modifier,
                 IconButton(onClick = { onThemeSwitch(2) }, shape = RoundedCornerShape(0.dp)
                 ){
                     Image(
-                        painter = painterResource(R.drawable.light_theme_caramel),
+                        painter = if (isDarkTheme) painterResource(R.drawable.light_theme_caramel) else painterResource(R.drawable.dark_theme_caramel),
                         contentDescription = stringResource(R.string.settings),
                     )
                 }
@@ -224,7 +226,7 @@ fun ThemeSelection(modifier: Modifier = Modifier,
                 IconButton(onClick = { onThemeSwitch(4) }, shape = RoundedCornerShape(0.dp)
                 ){
                     Image(
-                        painter = painterResource(R.drawable.light_theme_valentine),
+                        painter = if (isDarkTheme) painterResource(R.drawable.light_theme_valentine) else painterResource(R.drawable.dark_theme_valentine),
                         contentDescription = stringResource(R.string.settings),
                     )
                 }
@@ -233,41 +235,11 @@ fun ThemeSelection(modifier: Modifier = Modifier,
         }
     }
 }
-/*
-@Composable
-fun RadioButtonSingleSelection(modifier: Modifier = Modifier) {
-    val radioOptions = listOf("Dark", "Light")
-    val (selectedOption, onOptionSelected) = remember { mutableStateOf(radioOptions[0]) }
-    // Note that Modifier.selectableGroup() is essential to ensure correct accessibility behavior
-    Column(modifier.selectableGroup()) {
-        radioOptions.forEach { text ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .selectable(
-                        selected = (text == selectedOption),
-                        onClick = { onOptionSelected(text) },
-                        role = Role.RadioButton
-                    )
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RadioButton(
-                    selected = (text == selectedOption),
-                    onClick = null // null recommended for accessibility with screen readers
-                )
-                Text(text = text)
-            }
-        }
-    }
-}
-*/
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun SettingsScreenPreview() {
     TI_MessengerTheme {
-        SettingsScreen(onThemeSwitch = {}, onDarkModeSwitch = {}
+        SettingsScreen(onThemeSwitch = {}, onDarkModeSwitch = {}, isDarkTheme = false
         )
     }
 }
