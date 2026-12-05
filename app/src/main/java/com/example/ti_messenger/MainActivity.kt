@@ -22,9 +22,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settingsViewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
             val darkTheme = settingsViewModel.darkTheme.collectAsStateWithLifecycle()
-
-            TI_MessengerTheme(darkTheme = darkTheme.value) {
-                MessengerApp(onThemeSwitch = settingsViewModel::toggleDarkTheme)
+            var themeNumber by remember {mutableIntStateOf(0)}
+            TI_MessengerTheme(theme = themeNumber, darkTheme = darkTheme.value) {
+                MessengerApp(onThemeSwitch = {themeNumber = it}, onDarkModeSwitch = settingsViewModel::toggleDarkTheme)
             }
         }
     }

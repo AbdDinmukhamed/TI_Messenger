@@ -51,7 +51,7 @@ import com.example.ti_messenger.ui.theme.TI_MessengerTheme
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier,
                    onThemeSwitch: (Int) -> Unit,
-                   onDarkThemeSwitch: () -> Unit){
+                   onDarkModeSwitch: () -> Unit){
     LazyColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -63,7 +63,7 @@ fun SettingsScreen(modifier: Modifier = Modifier,
         item { AccountInformation()
             HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)
         }
-        item { ThemeSelection(onThemeSwitch = onThemeSwitch,onDarkThemeSwitch = onDarkThemeSwitch)
+        item { ThemeSelection(onThemeSwitch = onThemeSwitch,onDarkModeSwitch = onDarkModeSwitch)
                  HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)}
 
     }
@@ -176,7 +176,7 @@ fun AccountInformation(modifier: Modifier = Modifier){
 @Composable
 fun ThemeSelection(modifier: Modifier = Modifier,
                    onThemeSwitch: (Int) -> Unit,
-                   onDarkThemeSwitch: () -> Unit){
+                   onDarkModeSwitch: () -> Unit){
     Column(modifier = Modifier
         .background(color = MaterialTheme.colorScheme.background)
         .fillMaxWidth()
@@ -189,7 +189,7 @@ fun ThemeSelection(modifier: Modifier = Modifier,
             color = MaterialTheme.typography.headlineMedium.color
         )
         Row(verticalAlignment = Alignment.CenterVertically){
-            IconButton(onClick = onDarkThemeSwitch,
+            IconButton(onClick = onDarkModeSwitch,
             ){
                 Image(
                     painter = if (false) painterResource(R.drawable.baseline_dark_mode_24) else painterResource(R.drawable.baseline_wb_sunny_24),
@@ -267,7 +267,7 @@ fun RadioButtonSingleSelection(modifier: Modifier = Modifier) {
 @Composable
 fun SettingsScreenPreview() {
     TI_MessengerTheme {
-        SettingsScreen(onThemeSwitch = {}, onDarkThemeSwitch = {}
+        SettingsScreen(onThemeSwitch = {}, onDarkModeSwitch = {}
         )
     }
 }
