@@ -9,6 +9,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ti_messenger.ui.AppViewModelProvider
+import com.example.ti_messenger.ui.settings.SettingsViewModel
 import com.example.ti_messenger.ui.theme.TI_MessengerTheme
 
 class MainActivity : ComponentActivity() {
@@ -16,10 +20,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            var darkTheme by remember { mutableStateOf(false) }
-            var themeNumber by remember {mutableIntStateOf(0)}
-            TI_MessengerTheme(theme = themeNumber,darkTheme = darkTheme) {
-                MessengerApp(onThemeSwitch = {themeNumber = it}, onDarkThemeSwitch = { darkTheme = !darkTheme })
+            val settingsViewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
+            val darkTheme = settingsViewModel.darkTheme.collectAsStateWithLifecycle()
+
+            TI_MessengerTheme(darkTheme = darkTheme.value) {
+                MessengerApp(onThemeSwitch = settingsViewModel::toggleDarkTheme)
             }
         }
     }

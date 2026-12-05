@@ -3,6 +3,7 @@ package com.example.ti_messenger.ui.chat
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
@@ -39,6 +41,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,17 +80,66 @@ fun ChatScreen(
     modifier: Modifier = Modifier,
     chatHistory: List<Message> = listOf(),
     sendMessage: (String) -> Unit,
+    onEditMessage: (Long, String) -> Unit = { _, _ -> },
+    onDeleteMessage: (Long) -> Unit = {},
     scrollPosition: Int,
     onSaveScrollPos: (Int) -> Unit,
 ) {
     var messageInput by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
+
+    var selected by remember { mutableStateOf<Message?>(null) }
+    var editing by remember { mutableStateOf<Message?>(null) }
+    var editText by remember { mutableStateOf("") }
+
     val isFocused by listState.interactionSource.collectIsDraggedAsState()
 
     val submitMessage: () -> Unit = {
         sendMessage(messageInput)
         messageInput = ""
+    }
+
+    selected?.let { msg ->
+        AlertDialog(
+            onDismissRequest = { selected = null },
+            confirmButton = {
+                Row {
+                    if (msg.userId == 0) {
+                        TextButton(onClick = {
+                            editText = msg.text
+                            editing = msg
+                            selected = null
+                        }) { Text(stringResource(R.string.edit)) }
+                    }
+                    TextButton(onClick = {
+                        onDeleteMessage(msg.id)
+                        selected = null
+                    }) { Text(stringResource(R.string.delete)) }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { selected = null }) { Text(stringResource(R.string.cancel)) }
+            },
+            text = { Text(msg.text, maxLines = 3) }
+        )
+    }
+
+    editing?.let { msg ->
+        AlertDialog(
+            onDismissRequest = { editing = null },
+            title = { Text(stringResource(R.string.edit_message)) },
+            text = { OutlinedTextField(value = editText, onValueChange = { editText = it }) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onEditMessage(msg.id, editText)
+                    editing = null
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { editing = null }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
     }
 
     LaunchedEffect(!isFocused) {
@@ -117,7 +169,7 @@ fun ChatScreen(
                         .padding(start = 8.dp, end = 8.dp),
                     horizontalArrangement = messageUser
                 ) {
-                    MessageCard(message)
+                    MessageCard(message, onLongClick = {selected = message})
                 }
             }
         }
@@ -125,10 +177,7 @@ fun ChatScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.background)
-                .sizeIn(maxHeight = 90.dp)
-                .padding(
-                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-                )
+                .sizeIn(maxHeight = 160.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -136,9 +185,8 @@ fun ChatScreen(
                         placeholder = { Text("Message") },
                         value = messageInput,
                         onValueChange = { messageInput = it },
-                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = { submitMessage() }),
-                        modifier = Modifier.fillMaxWidth()
+                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Default),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
 
@@ -160,11 +208,12 @@ fun ChatScreen(
 @Composable
 fun MessageCard(
     message: Message,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLongClick: () -> Unit = {}
 ){
 
     Card(
-        modifier = modifier,
+        modifier = modifier.combinedClickable(onClick = {}, onLongClick = onLongClick),
         shape = RoundedCornerShape(4.dp),
         colors = CardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,

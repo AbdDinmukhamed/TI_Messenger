@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.ti_messenger.data.Message
+import com.example.ti_messenger.ui.AppViewModelProvider
 import com.example.ti_messenger.ui.appbar.MessengerAppBar
 import com.example.ti_messenger.ui.contacts.ContactsViewModel
 import com.example.ti_messenger.ui.chat.ChatScreen
@@ -33,10 +34,9 @@ enum class MessengerScreen(@StringRes val title: Int) {
 
 @Composable
 fun MessengerApp(
-    contactsViewModel: ContactsViewModel = viewModel(),
-    chatViewModel: ChatViewModel = viewModel(),
-    onThemeSwitch: (Int) -> Unit,
-    onDarkThemeSwitch: () -> Unit,
+    contactsViewModel: ContactsViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    chatViewModel: ChatViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    onThemeSwitch: () -> Unit,
     randomUsersViewModel: RandomUsersViewModel = viewModel(),
     navController: NavHostController = rememberNavController()
 ) {
@@ -45,6 +45,7 @@ fun MessengerApp(
         backStackEntry?.destination?.route ?: MessengerScreen.Contacts.name
     )
     val contacts by contactsViewModel.contacts.collectAsStateWithLifecycle()
+    val messagesByContact by contactsViewModel.messagesByContact.collectAsStateWithLifecycle()
     val messages by chatViewModel.uiState.collectAsStateWithLifecycle()
     val randomUsersState by randomUsersViewModel.uiState.collectAsStateWithLifecycle()
     Scaffold(
@@ -79,7 +80,7 @@ fun MessengerApp(
                         navController.navigate(MessengerScreen.Messenger.name)
                     },
                     contacts = contacts,
-                    messagesDB = chatViewModel.getAllMessages(),
+                    messagesDB = messagesByContact,
                     randomUsersState = randomUsersState,
                     onRetryRandomUsers = {randomUsersViewModel.loadUsers()}
                 )
@@ -89,12 +90,10 @@ fun MessengerApp(
                     modifier = Modifier.statusBarsPadding(),
                     chatHistory = messages.messagesHistory,
                     sendMessage = {text -> chatViewModel.sendMessage(text)},
+                    onEditMessage = { id, text -> chatViewModel.editMessage(id, text) },
+                    onDeleteMessage = { id -> chatViewModel.deleteMessage(id) },
                     scrollPosition = messages.scrollPos,
-                    onSaveScrollPos = {
-                        chatViewModel.saveScrollPosition(
-                            id = messages.id,
-                            position = it)
-                    }
+                    onSaveScrollPos = { chatViewModel.saveScrollPosition(messages.id, it) }
                 )
             }
             composable(route = MessengerScreen.ContactProfile.name) {

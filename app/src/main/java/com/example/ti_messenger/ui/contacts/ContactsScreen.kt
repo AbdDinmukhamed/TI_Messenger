@@ -37,7 +37,7 @@ fun ContactsScreen(
     modifier: Modifier = Modifier,
     contacts: List<Contact> = listOf(),
     onContactButtonClick: (Contact) -> Unit,
-    messagesDB: MutableMap<Int,List<Message>>,
+    messagesDB: Map<Int,List<Message>>,
     randomUsersState: RandomUsersUiState = RandomUsersUiState.Loading,
     onRetryRandomUsers: () -> Unit = {}
 ){
@@ -61,7 +61,7 @@ fun ContactCard(
     contact: Contact,
     modifier: Modifier = Modifier,
     onContactButtonClick: (Contact) -> Unit,
-    messagesDB: MutableMap<Int,List<Message>>
+    messagesDB: Map<Int,List<Message>>
 ){
     val message = messagesDB[contact.id]?.lastOrNull() ?: Message(stringResource(R.string.default_empty_string),"",0)
     Card(
@@ -96,10 +96,10 @@ fun ContactCard(
                         .padding(top = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ){
-                    Text(text = contact.nickname)
-                    Text(text = message.time)
+                    Text(text = contact.nickname, maxLines = 1)
+                    Text(text = message.time, maxLines = 1)
                 }
-                Text(text = message.text, modifier = Modifier.padding(bottom = 4.dp))
+                Text(text = message.text, modifier = Modifier.padding(bottom = 4.dp), maxLines = 1)
             }
         }
     }
