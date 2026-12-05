@@ -35,7 +35,8 @@ enum class MessengerScreen(@StringRes val title: Int) {
 fun MessengerApp(
     contactsViewModel: ContactsViewModel = viewModel(),
     chatViewModel: ChatViewModel = viewModel(),
-    onThemeSwitch: () -> Unit,
+    onThemeSwitch: (Int) -> Unit,
+    onDarkThemeSwitch: () -> Unit,
     randomUsersViewModel: RandomUsersViewModel = viewModel(),
     navController: NavHostController = rememberNavController()
 ) {
@@ -108,7 +109,7 @@ fun MessengerApp(
                 )
             }
             composable(route = MessengerScreen.Settings.name) {
-                SettingsScreen(onThemeSwitch = onThemeSwitch)
+                SettingsScreen(onThemeSwitch = onThemeSwitch, onDarkThemeSwitch = onDarkThemeSwitch)
             }
         }
     }

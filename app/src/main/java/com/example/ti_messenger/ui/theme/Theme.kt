@@ -48,18 +48,19 @@ private fun setUpEdgeToEdge(view: View, darkTheme: Boolean) {
 }
 @Composable
 fun TI_MessengerTheme(
+    theme: Int = 0,
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = false,
     content: @Composable() () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> aeroPlasticDarkScheme
+    val darkThemeOffsetNum: Int = if (darkTheme) 1 else 0
+    val colorScheme = when (theme + darkThemeOffsetNum) {
+        0 -> aeroPlasticScheme
+        1 -> aeroPlasticDarkScheme
+        2 -> caramelScheme
+        3 -> caramelDarkScheme
+        4 -> valentineScheme
+        5 -> valentineDarkScheme
         else -> aeroPlasticScheme
     }
     val view = LocalView.current

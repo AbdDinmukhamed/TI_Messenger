@@ -41,7 +41,8 @@ import com.example.ti_messenger.ui.theme.TI_MessengerTheme
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier,
-                   onThemeSwitch: () -> Unit){
+                   onThemeSwitch: (Int) -> Unit,
+                   onDarkThemeSwitch: () -> Unit){
     LazyColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -53,7 +54,7 @@ fun SettingsScreen(modifier: Modifier = Modifier,
         item { AccountInformation()
             HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)
         }
-        item { ThemeSelection(onThemeSwitch = onThemeSwitch)
+        item { ThemeSelection(onThemeSwitch = onThemeSwitch,onDarkThemeSwitch = onDarkThemeSwitch)
                  HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)}
 
     }
@@ -165,7 +166,8 @@ fun AccountInformation(modifier: Modifier = Modifier){
 
 @Composable
 fun ThemeSelection(modifier: Modifier = Modifier,
-                   onThemeSwitch: () -> Unit){
+                   onThemeSwitch: (Int) -> Unit,
+                   onDarkThemeSwitch: () -> Unit){
     Column(modifier = Modifier
         .background(color = MaterialTheme.colorScheme.background)
         .fillMaxWidth()
@@ -177,7 +179,7 @@ fun ThemeSelection(modifier: Modifier = Modifier,
             fontSize = MaterialTheme.typography.headlineMedium.fontSize,
             color = MaterialTheme.typography.headlineMedium.color
         )
-        IconButton(onClick = onThemeSwitch,
+        IconButton(onClick = onDarkThemeSwitch,
         ){
             Image(
                 painter = painterResource(R.drawable.baseline_wb_sunny_24),
@@ -221,7 +223,7 @@ fun RadioButtonSingleSelection(modifier: Modifier = Modifier) {
 @Composable
 fun SettingsScreenPreview() {
     TI_MessengerTheme {
-        SettingsScreen(onThemeSwitch = {}
+        SettingsScreen(onThemeSwitch = {}, onDarkThemeSwitch = {}
         )
     }
 }
