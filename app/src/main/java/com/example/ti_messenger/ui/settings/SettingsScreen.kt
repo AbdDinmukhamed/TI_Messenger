@@ -3,6 +3,7 @@ package com.example.ti_messenger.ui.settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -28,11 +30,15 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -43,8 +49,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.util.TableInfo
 import com.example.ti_messenger.R
+import com.example.ti_messenger.data.Message
+import com.example.ti_messenger.ui.AppViewModelProvider
 import com.example.ti_messenger.ui.profile.ContactProfileScreen
 import com.example.ti_messenger.ui.theme.TI_MessengerTheme
 
@@ -52,7 +62,8 @@ import com.example.ti_messenger.ui.theme.TI_MessengerTheme
 fun SettingsScreen(modifier: Modifier = Modifier,
                    onThemeSwitch: (Int) -> Unit,
                    onDarkModeSwitch: () -> Unit,
-                   isDarkTheme: Boolean){
+                   isDarkTheme: Boolean,
+                   settingsViewModel: SettingsViewModel){
     LazyColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -61,7 +72,7 @@ fun SettingsScreen(modifier: Modifier = Modifier,
             HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)
         }
 
-        item { AccountInformation()
+        item { AccountInformation(settingsViewModel = settingsViewModel)
             HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)
         }
         item { ThemeSelection(onThemeSwitch = onThemeSwitch,onDarkModeSwitch = onDarkModeSwitch, isDarkTheme = isDarkTheme)
@@ -92,7 +103,41 @@ fun ProfilePicture(modifier: Modifier = Modifier){
 }
 
 @Composable
-fun AccountInformation(modifier: Modifier = Modifier){
+fun AccountInformation(modifier: Modifier = Modifier, settingsViewModel: SettingsViewModel){
+    val phoneNumber = settingsViewModel.phoneNumber.collectAsStateWithLifecycle()
+    val userName = settingsViewModel.userName.collectAsStateWithLifecycle()
+    val bio = settingsViewModel.bio.collectAsStateWithLifecycle()
+
+    var editing by remember { mutableStateOf<Int?>(null) }
+    var editSettingAccount by remember { mutableStateOf("") }
+    editing?.let { changing ->
+        AlertDialog(
+            onDismissRequest = { editing = null },
+            title = {
+                when (changing) {
+                    0 -> Text(text = stringResource(R.string.editing_phone_number))
+                    1 -> Text(text = stringResource(R.string.editing_user_name))
+                    2 -> Text(text = stringResource(R.string.editing_bio))
+                }
+            },
+            text = { OutlinedTextField(value = editSettingAccount, onValueChange = { editSettingAccount = it }) },
+            confirmButton = {
+                TextButton(onClick = {
+                    when (changing) {
+                        0 -> (settingsViewModel::setPhoneNumber)(editSettingAccount)
+                        1 -> ((settingsViewModel::setUserName)(editSettingAccount))
+                        2 -> (settingsViewModel::setBio)(editSettingAccount)
+                    }
+
+                    editing = null
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { editing = null }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+
     Column(modifier = Modifier
         .background(color = MaterialTheme.colorScheme.background)
         .fillMaxWidth()
@@ -108,7 +153,8 @@ fun AccountInformation(modifier: Modifier = Modifier){
             modifier = Modifier
                 .background(color = MaterialTheme.colorScheme.background)
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(8.dp)
+                .clickable(onClick = { editing = 0 }),
             shape = RoundedCornerShape(4.dp),
             colors = CardColors(
                 containerColor = MaterialTheme.colorScheme.background,
@@ -116,9 +162,10 @@ fun AccountInformation(modifier: Modifier = Modifier){
                 disabledContainerColor = MaterialTheme.colorScheme.errorContainer,
                 disabledContentColor = MaterialTheme.colorScheme.onErrorContainer
             )
+
         )
         {
-            Text(text = "+7 777 777 77 77")
+            Text(text = phoneNumber.value)
             Text(text = "Tap to change phone number",
                 fontWeight = MaterialTheme.typography.labelSmall.fontWeight,
                 fontStyle = MaterialTheme.typography.labelSmall.fontStyle,
@@ -131,7 +178,8 @@ fun AccountInformation(modifier: Modifier = Modifier){
             modifier = Modifier
                 .background(color = MaterialTheme.colorScheme.background)
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(8.dp)
+                .clickable(onClick = { editing = 1 }),
             shape = RoundedCornerShape(4.dp),
             colors = CardColors(
                 containerColor = MaterialTheme.colorScheme.background,
@@ -140,7 +188,7 @@ fun AccountInformation(modifier: Modifier = Modifier){
                 disabledContentColor = MaterialTheme.colorScheme.onErrorContainer
             )
         ){
-            Text(text = "@Anon")
+            Text(text = "@" + userName.value)
             Text(text = "Tap to change username",
                 fontWeight = MaterialTheme.typography.labelSmall.fontWeight,
                 fontStyle = MaterialTheme.typography.labelSmall.fontStyle,
@@ -153,7 +201,8 @@ fun AccountInformation(modifier: Modifier = Modifier){
             modifier = Modifier
                 .background(color = MaterialTheme.colorScheme.background)
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(8.dp)
+                .clickable(onClick = { editing = 2 }),
             shape = RoundedCornerShape(4.dp),
             colors = CardColors(
                 containerColor = MaterialTheme.colorScheme.background,
@@ -162,7 +211,7 @@ fun AccountInformation(modifier: Modifier = Modifier){
                 disabledContentColor = MaterialTheme.colorScheme.onErrorContainer
             )
         ){
-            Text(text = "Hello, I'm working on TI messenger")
+            Text(text = bio.value)
             Text(text = "Tap to change bio",
                 fontWeight = MaterialTheme.typography.labelSmall.fontWeight,
                 fontStyle = MaterialTheme.typography.labelSmall.fontStyle,
@@ -239,7 +288,7 @@ fun ThemeSelection(modifier: Modifier = Modifier,
 @Composable
 fun SettingsScreenPreview() {
     TI_MessengerTheme {
-        SettingsScreen(onThemeSwitch = {}, onDarkModeSwitch = {}, isDarkTheme = false
+        SettingsScreen(onThemeSwitch = {}, onDarkModeSwitch = {}, isDarkTheme = false, settingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
         )
     }
 }

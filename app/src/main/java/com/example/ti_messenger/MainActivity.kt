@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
             TI_MessengerTheme(theme = themeNumber.value, darkTheme = darkTheme.value) {
                 MessengerApp(onThemeSwitch = settingsViewModel::setThemeNumber,
                     onDarkModeSwitch = settingsViewModel::toggleDarkTheme,
+                    settingsViewModel = settingsViewModel,
                     isDarkTheme = darkTheme.value)
             }
         }
