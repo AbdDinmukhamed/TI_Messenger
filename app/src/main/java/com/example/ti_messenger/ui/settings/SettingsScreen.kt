@@ -1,5 +1,10 @@
 package com.example.ti_messenger.ui.settings
 
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,12 +42,18 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -57,6 +68,8 @@ import com.example.ti_messenger.data.Message
 import com.example.ti_messenger.ui.AppViewModelProvider
 import com.example.ti_messenger.ui.profile.ContactProfileScreen
 import com.example.ti_messenger.ui.theme.TI_MessengerTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier,
@@ -68,7 +81,7 @@ fun SettingsScreen(modifier: Modifier = Modifier,
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ){
-        item { ProfilePicture()
+        item { ProfilePicture(settingsViewModel = settingsViewModel)
             HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)
         }
 
@@ -82,22 +95,37 @@ fun SettingsScreen(modifier: Modifier = Modifier,
 }
 
 @Composable
-fun ProfilePicture(modifier: Modifier = Modifier){
+fun ProfilePicture(modifier: Modifier = Modifier, settingsViewModel: SettingsViewModel){
+    val profilePicPath = settingsViewModel.profilePic.collectAsStateWithLifecycle()
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {
+        it?.let(settingsViewModel::setProfilePic)
+    }
+    val bitmap by produceState<ImageBitmap?>(null, profilePicPath.value) {
+        value = profilePicPath.value?.let {
+            withContext(Dispatchers.IO) {
+                BitmapFactory.decodeFile(it, BitmapFactory.Options().apply { inSampleSize = 4 })
+                    ?.asImageBitmap()
+            }
+        }
+    }
     Column(horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
             .background(color = MaterialTheme.colorScheme.background)
             .padding(60.dp)) {
         Image(
-            painter = painterResource(R.drawable.pfp_placeholder),
+            painter = bitmap?.let { BitmapPainter(it) } ?: painterResource(R.drawable.pfp_placeholder),
             contentDescription = stringResource(R.string.your_profile_picture),
+            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(100.dp)
-                .padding(5.dp)
+                .clip(CircleShape)
+                .clickable {
+                    launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
         )
         Text(
             text = stringResource(R.string.place_holder),
-            modifier = Modifier,
         )
     }
 }
