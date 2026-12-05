@@ -24,6 +24,7 @@ import com.example.ti_messenger.ui.contacts.ContactsScreen
 import com.example.ti_messenger.ui.contacts.RandomUsersViewModel
 import com.example.ti_messenger.ui.profile.ContactProfileScreen
 import com.example.ti_messenger.ui.settings.SettingsScreen
+import com.example.ti_messenger.ui.settings.SettingsViewModel
 
 enum class MessengerScreen(@StringRes val title: Int) {
     Contacts(title = R.string.app_name),
@@ -40,7 +41,8 @@ fun MessengerApp(
     onDarkModeSwitch: () -> Unit,
     randomUsersViewModel: RandomUsersViewModel = viewModel(),
     navController: NavHostController = rememberNavController(),
-    isDarkTheme: Boolean
+    isDarkTheme: Boolean,
+    settingsViewModel: SettingsViewModel,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentScreen = MessengerScreen.valueOf(
@@ -110,7 +112,7 @@ fun MessengerApp(
                 )
             }
             composable(route = MessengerScreen.Settings.name) {
-                SettingsScreen(onThemeSwitch = onThemeSwitch, onDarkModeSwitch = onDarkModeSwitch, isDarkTheme = isDarkTheme)
+                SettingsScreen(onThemeSwitch = onThemeSwitch, onDarkModeSwitch = onDarkModeSwitch, isDarkTheme = isDarkTheme, settingsViewModel = settingsViewModel)
             }
         }
     }

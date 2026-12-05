@@ -43,8 +43,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.util.TableInfo
 import com.example.ti_messenger.R
+import com.example.ti_messenger.ui.AppViewModelProvider
 import com.example.ti_messenger.ui.profile.ContactProfileScreen
 import com.example.ti_messenger.ui.theme.TI_MessengerTheme
 
@@ -52,7 +55,8 @@ import com.example.ti_messenger.ui.theme.TI_MessengerTheme
 fun SettingsScreen(modifier: Modifier = Modifier,
                    onThemeSwitch: (Int) -> Unit,
                    onDarkModeSwitch: () -> Unit,
-                   isDarkTheme: Boolean){
+                   isDarkTheme: Boolean,
+                   settingsViewModel: SettingsViewModel){
     LazyColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -61,7 +65,7 @@ fun SettingsScreen(modifier: Modifier = Modifier,
             HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)
         }
 
-        item { AccountInformation()
+        item { AccountInformation(settingsViewModel = settingsViewModel)
             HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)
         }
         item { ThemeSelection(onThemeSwitch = onThemeSwitch,onDarkModeSwitch = onDarkModeSwitch, isDarkTheme = isDarkTheme)
@@ -92,7 +96,10 @@ fun ProfilePicture(modifier: Modifier = Modifier){
 }
 
 @Composable
-fun AccountInformation(modifier: Modifier = Modifier){
+fun AccountInformation(modifier: Modifier = Modifier, settingsViewModel: SettingsViewModel){
+    val phoneNumber = settingsViewModel.phoneNumber.collectAsStateWithLifecycle()
+    val userName = settingsViewModel.userName.collectAsStateWithLifecycle()
+    val bio = settingsViewModel.bio.collectAsStateWithLifecycle()
     Column(modifier = Modifier
         .background(color = MaterialTheme.colorScheme.background)
         .fillMaxWidth()
@@ -118,7 +125,7 @@ fun AccountInformation(modifier: Modifier = Modifier){
             )
         )
         {
-            Text(text = "+7 777 777 77 77")
+            Text(text = phoneNumber.value)
             Text(text = "Tap to change phone number",
                 fontWeight = MaterialTheme.typography.labelSmall.fontWeight,
                 fontStyle = MaterialTheme.typography.labelSmall.fontStyle,
@@ -140,7 +147,7 @@ fun AccountInformation(modifier: Modifier = Modifier){
                 disabledContentColor = MaterialTheme.colorScheme.onErrorContainer
             )
         ){
-            Text(text = "@Anon")
+            Text(text = "@" + userName.value)
             Text(text = "Tap to change username",
                 fontWeight = MaterialTheme.typography.labelSmall.fontWeight,
                 fontStyle = MaterialTheme.typography.labelSmall.fontStyle,
@@ -162,7 +169,7 @@ fun AccountInformation(modifier: Modifier = Modifier){
                 disabledContentColor = MaterialTheme.colorScheme.onErrorContainer
             )
         ){
-            Text(text = "Hello, I'm working on TI messenger")
+            Text(text = bio.value)
             Text(text = "Tap to change bio",
                 fontWeight = MaterialTheme.typography.labelSmall.fontWeight,
                 fontStyle = MaterialTheme.typography.labelSmall.fontStyle,
@@ -239,7 +246,7 @@ fun ThemeSelection(modifier: Modifier = Modifier,
 @Composable
 fun SettingsScreenPreview() {
     TI_MessengerTheme {
-        SettingsScreen(onThemeSwitch = {}, onDarkModeSwitch = {}, isDarkTheme = false
+        SettingsScreen(onThemeSwitch = {}, onDarkModeSwitch = {}, isDarkTheme = false, settingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
         )
     }
 }
