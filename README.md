@@ -1,6 +1,7 @@
-## TI Messenger
+# TI Messenger
 
 ## Description
+
 Messenger application built on Jetpack Compose
 
 ## Group Members Contribution
@@ -27,11 +28,11 @@ Contacts -- Chat -- Profile
 Settings
 
 ## Screenshots
-[Contacts](screenshots/contacts.png)
-[Chat](screenshots/chatScreen.png)
-[Selecting Message](screenshots/longClickingMessage.png)
-[Editing Message](screenshots/messageEdit.png)
-[Profile screen](screenshots/profileScreen.png)
-[Settings](screenshots/settings.png)
-[Profile Changing](screenshots/pfpChangeScreen.png)
-[Editing username](screenshots/usernameEdit.png)
+<img src="screenshots/contacts.png" alt="Contacts" width="220"> |
+<img src="screenshots/chatScreen.png" alt="Chat" width="220"> |
+<img src="screenshots/longClickingMessage.png" alt="Selecting Message" width="220"> |
+<img src="screenshots/messageEdit.png" alt="Editing message" width="220"> |
+<img src="screenshots/profileScreen.png" alt="Profile screen" width="220"> |
+<img src="screenshots/settings.png" alt="Settings" width="220"> |
+<img src="screenshots/pfpChangeScreen.png" alt="Profile Changing" width="220"> |
+<img src="screenshots/usernameEdit.png" alt="Editing username" width="220">
