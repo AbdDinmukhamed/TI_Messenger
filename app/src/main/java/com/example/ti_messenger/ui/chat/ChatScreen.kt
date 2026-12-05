@@ -177,10 +177,7 @@ fun ChatScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.background)
-                .sizeIn(maxHeight = 90.dp)
-                .padding(
-                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-                )
+                .sizeIn(maxHeight = 160.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -188,9 +185,8 @@ fun ChatScreen(
                         placeholder = { Text("Message") },
                         value = messageInput,
                         onValueChange = { messageInput = it },
-                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = { submitMessage() }),
-                        modifier = Modifier.fillMaxWidth()
+                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Default),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
 

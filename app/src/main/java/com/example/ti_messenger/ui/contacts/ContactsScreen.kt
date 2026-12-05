@@ -96,10 +96,10 @@ fun ContactCard(
                         .padding(top = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ){
-                    Text(text = contact.nickname)
-                    Text(text = message.time)
+                    Text(text = contact.nickname, maxLines = 1)
+                    Text(text = message.time, maxLines = 1)
                 }
-                Text(text = message.text, modifier = Modifier.padding(bottom = 4.dp))
+                Text(text = message.text, modifier = Modifier.padding(bottom = 4.dp), maxLines = 1)
             }
         }
     }
