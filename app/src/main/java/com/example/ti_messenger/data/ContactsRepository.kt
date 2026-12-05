@@ -61,56 +61,56 @@ object ContactsRepository {
             lastTime = "03:14"
         ),
         Contact(
-            id = 8,
+            id = 9,
             profilePicture = R.drawable.sebastianlague,
             nickname = "Sebastian Lague",
             lastMessage =  "No external tools",
             lastTime = "03:14"
         ),
         Contact(
-            id = 9,
+            id = 10,
             profilePicture = R.drawable.mostenire,
             nickname = "Mostenire",
             lastMessage =  "Hotline",
             lastTime = "03:14"
         ),
         Contact(
-            id = 10,
+            id = 11,
             profilePicture = R.drawable.drzye,
             nickname = "Dr. Zye",
             lastMessage =  "Powerpoint is cool",
             lastTime = "03:14"
         ),
         Contact(
-            id = 11,
+            id = 12,
             profilePicture = R.drawable.powerpak,
             nickname = "PowerPak",
             lastMessage =  "My house is full of broken nails, help",
             lastTime = "03:14"
         ),
         Contact(
-            id = 12,
+            id = 13,
             profilePicture = R.drawable.karlfagerstrom,
             nickname = "Karl Fagelstrom",
             lastMessage =  "I'm in a sewer, join?",
             lastTime = "03:14"
         ),
         Contact(
-            id = 13,
+            id = 14,
             profilePicture = R.drawable.blankface,
             nickname = "Blank Face",
             lastMessage =  "Where am I?",
             lastTime = "03:14"
         ),
         Contact(
-            id = 14,
+            id = 15,
             profilePicture = R.drawable.jacobgeller,
             nickname = "Jacob Geller",
             lastMessage =  "Essay",
             lastTime = "03:14"
         ),
         Contact(
-            id = 14,
+            id = 16,
             profilePicture = R.drawable.josephnewton,
             nickname = "Joseph Newton",
             lastMessage =  "kWh",
