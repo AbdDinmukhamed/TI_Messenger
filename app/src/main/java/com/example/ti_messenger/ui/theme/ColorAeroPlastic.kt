@@ -216,10 +216,3 @@ val surfaceContainerLowAeroPlasticDarkHighContrast = Color(0xFF1D2117)
 val surfaceContainerAeroPlasticDarkHighContrast = Color(0xFF2E3227)
 val surfaceContainerHighAeroPlasticDarkHighContrast = Color(0xFF393D32)
 val surfaceContainerHighestAeroPlasticDarkHighContrast = Color(0xFF44483C)
-
-
-
-
-
-
-
