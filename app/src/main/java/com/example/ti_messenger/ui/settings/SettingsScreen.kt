@@ -3,18 +3,25 @@ package com.example.ti_messenger.ui.settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.HorizontalDivider
@@ -29,19 +36,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.room.util.TableInfo
 import com.example.ti_messenger.R
 import com.example.ti_messenger.ui.profile.ContactProfileScreen
 import com.example.ti_messenger.ui.theme.TI_MessengerTheme
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier,
-                   onThemeSwitch: () -> Unit){
+                   onThemeSwitch: (Int) -> Unit,
+                   onDarkThemeSwitch: () -> Unit){
     LazyColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -53,7 +63,7 @@ fun SettingsScreen(modifier: Modifier = Modifier,
         item { AccountInformation()
             HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)
         }
-        item { ThemeSelection(onThemeSwitch = onThemeSwitch)
+        item { ThemeSelection(onThemeSwitch = onThemeSwitch,onDarkThemeSwitch = onDarkThemeSwitch)
                  HorizontalDivider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.primaryContainer)}
 
     }
@@ -165,7 +175,8 @@ fun AccountInformation(modifier: Modifier = Modifier){
 
 @Composable
 fun ThemeSelection(modifier: Modifier = Modifier,
-                   onThemeSwitch: () -> Unit){
+                   onThemeSwitch: (Int) -> Unit,
+                   onDarkThemeSwitch: () -> Unit){
     Column(modifier = Modifier
         .background(color = MaterialTheme.colorScheme.background)
         .fillMaxWidth()
@@ -177,13 +188,48 @@ fun ThemeSelection(modifier: Modifier = Modifier,
             fontSize = MaterialTheme.typography.headlineMedium.fontSize,
             color = MaterialTheme.typography.headlineMedium.color
         )
-        IconButton(onClick = onThemeSwitch,
-        ){
-            Image(
-                painter = painterResource(R.drawable.baseline_wb_sunny_24),
-                contentDescription = stringResource(R.string.settings),
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.secondary)
-            )
+        Row(verticalAlignment = Alignment.CenterVertically){
+            IconButton(onClick = onDarkThemeSwitch,
+            ){
+                Image(
+                    painter = if (false) painterResource(R.drawable.baseline_dark_mode_24) else painterResource(R.drawable.baseline_wb_sunny_24),
+                    contentDescription = stringResource(R.string.settings),
+                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.secondary)
+                )
+            }
+            Text("Toggle Light/Dark Mode")
+        }
+        Row(){
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally){
+                IconButton(onClick = { onThemeSwitch(0) }, shape = RoundedCornerShape(0.dp)
+                ){
+                    Image(
+                        painter = painterResource(R.drawable.light_theme_aero_plastic),
+                        contentDescription = stringResource(R.string.settings),
+                    )
+                }
+                Text("Aero Plastic")
+            }
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)){
+                IconButton(onClick = { onThemeSwitch(2) }, shape = RoundedCornerShape(0.dp)
+                ){
+                    Image(
+                        painter = painterResource(R.drawable.light_theme_caramel),
+                        contentDescription = stringResource(R.string.settings),
+                    )
+                }
+                Text("Caramel")
+            }
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally){
+                IconButton(onClick = { onThemeSwitch(4) }, shape = RoundedCornerShape(0.dp)
+                ){
+                    Image(
+                        painter = painterResource(R.drawable.light_theme_valentine),
+                        contentDescription = stringResource(R.string.settings),
+                    )
+                }
+                Text("Valentine")
+            }
         }
     }
 }
@@ -221,7 +267,7 @@ fun RadioButtonSingleSelection(modifier: Modifier = Modifier) {
 @Composable
 fun SettingsScreenPreview() {
     TI_MessengerTheme {
-        SettingsScreen(onThemeSwitch = {}
+        SettingsScreen(onThemeSwitch = {}, onDarkThemeSwitch = {}
         )
     }
 }

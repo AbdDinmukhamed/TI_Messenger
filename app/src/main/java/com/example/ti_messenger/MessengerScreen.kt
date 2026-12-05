@@ -108,7 +108,7 @@ fun MessengerApp(
                 )
             }
             composable(route = MessengerScreen.Settings.name) {
-                SettingsScreen(onThemeSwitch = onThemeSwitch)
+                SettingsScreen(onThemeSwitch = onThemeSwitch, onDarkThemeSwitch = onDarkThemeSwitch)
             }
         }
     }
