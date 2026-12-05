@@ -20,7 +20,6 @@ class UserPreferencesRepository(context: Context){
     private val darkThemeKey = booleanPreferencesKey("dark_theme")
     private val themeNumberKey = intPreferencesKey(name="theme_number")
 
-    private val nameSurnameKey = stringPreferencesKey(name="name_surname")
     private val userNameKey = stringPreferencesKey(name="username")
     private val phoneNumberKey = stringPreferencesKey(name="phone_number")
     private val bioKey = stringPreferencesKey(name="bio")
@@ -38,11 +37,6 @@ class UserPreferencesRepository(context: Context){
     }
     .map{it[darkThemeKey] ?: false}
 
-    val nameSurname = dataStore.data.catch{
-        if (it is IOException){emit(emptyPreferences())}
-        else{throw it}
-    }
-        .map{it[nameSurnameKey] ?: ""}
 
     val userName = dataStore.data.catch{
         if (it is IOException){emit(emptyPreferences())}
@@ -69,9 +63,7 @@ class UserPreferencesRepository(context: Context){
         dataStore.edit{it[themeNumberKey] = id}
     }
 
-    suspend fun setNameSurname(value: String){
-        dataStore.edit{it[nameSurnameKey] = value}
-    }
+
     suspend fun setUserName(value: String){
         dataStore.edit{it[userNameKey] = value}
     }

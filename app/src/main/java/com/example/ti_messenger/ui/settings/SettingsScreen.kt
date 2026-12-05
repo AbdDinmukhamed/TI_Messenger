@@ -3,6 +3,7 @@ package com.example.ti_messenger.ui.settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -28,11 +30,15 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -47,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.util.TableInfo
 import com.example.ti_messenger.R
+import com.example.ti_messenger.data.Message
 import com.example.ti_messenger.ui.AppViewModelProvider
 import com.example.ti_messenger.ui.profile.ContactProfileScreen
 import com.example.ti_messenger.ui.theme.TI_MessengerTheme
@@ -100,6 +107,37 @@ fun AccountInformation(modifier: Modifier = Modifier, settingsViewModel: Setting
     val phoneNumber = settingsViewModel.phoneNumber.collectAsStateWithLifecycle()
     val userName = settingsViewModel.userName.collectAsStateWithLifecycle()
     val bio = settingsViewModel.bio.collectAsStateWithLifecycle()
+
+    var editing by remember { mutableStateOf<Int?>(null) }
+    var editSettingAccount by remember { mutableStateOf("") }
+    editing?.let { changing ->
+        AlertDialog(
+            onDismissRequest = { editing = null },
+            title = {
+                when (changing) {
+                    0 -> Text(text = stringResource(R.string.editing_phone_number))
+                    1 -> Text(text = stringResource(R.string.editing_user_name))
+                    2 -> Text(text = stringResource(R.string.editing_bio))
+                }
+            },
+            text = { OutlinedTextField(value = editSettingAccount, onValueChange = { editSettingAccount = it }) },
+            confirmButton = {
+                TextButton(onClick = {
+                    when (changing) {
+                        0 -> (settingsViewModel::setPhoneNumber)(editSettingAccount)
+                        1 -> ((settingsViewModel::setUserName)(editSettingAccount))
+                        2 -> (settingsViewModel::setBio)(editSettingAccount)
+                    }
+
+                    editing = null
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { editing = null }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+
     Column(modifier = Modifier
         .background(color = MaterialTheme.colorScheme.background)
         .fillMaxWidth()
@@ -115,7 +153,8 @@ fun AccountInformation(modifier: Modifier = Modifier, settingsViewModel: Setting
             modifier = Modifier
                 .background(color = MaterialTheme.colorScheme.background)
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(8.dp)
+                .clickable(onClick = { editing = 0 }),
             shape = RoundedCornerShape(4.dp),
             colors = CardColors(
                 containerColor = MaterialTheme.colorScheme.background,
@@ -123,6 +162,7 @@ fun AccountInformation(modifier: Modifier = Modifier, settingsViewModel: Setting
                 disabledContainerColor = MaterialTheme.colorScheme.errorContainer,
                 disabledContentColor = MaterialTheme.colorScheme.onErrorContainer
             )
+
         )
         {
             Text(text = phoneNumber.value)
@@ -138,7 +178,8 @@ fun AccountInformation(modifier: Modifier = Modifier, settingsViewModel: Setting
             modifier = Modifier
                 .background(color = MaterialTheme.colorScheme.background)
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(8.dp)
+                .clickable(onClick = { editing = 1 }),
             shape = RoundedCornerShape(4.dp),
             colors = CardColors(
                 containerColor = MaterialTheme.colorScheme.background,
@@ -160,7 +201,8 @@ fun AccountInformation(modifier: Modifier = Modifier, settingsViewModel: Setting
             modifier = Modifier
                 .background(color = MaterialTheme.colorScheme.background)
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(8.dp)
+                .clickable(onClick = { editing = 2 }),
             shape = RoundedCornerShape(4.dp),
             colors = CardColors(
                 containerColor = MaterialTheme.colorScheme.background,
